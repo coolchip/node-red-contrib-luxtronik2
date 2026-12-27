@@ -1,0 +1,29 @@
+name: test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { node: 18, node-red: 4 }
+          - { node: 22, node-red: 5 }
+          - { node: 24, node-red: 5 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install
+      - run: npm install --no-save node-red@${{ matrix.node-red }}
+      - run: npm test
+      - run: npm run lint
+        if: matrix.node == 24

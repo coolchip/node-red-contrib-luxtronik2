@@ -2,7 +2,7 @@
 [![npm version](https://badge.fury.io/js/node-red-contrib-luxtronik2.svg)](https://badge.fury.io/js/node-red-contrib-luxtronik2)
 [![licence](https://img.shields.io/npm/l/node-red-contrib-luxtronik2.svg)](https://www.npmjs.com/package/node-red-contrib-luxtronik2)
 
-#### Node-RED Node, that reads heat pumps based on the Luxtronik 2.0 contol unit. Supports for example Alpha Innotec or Siemens Novelan (WRP NET).
+#### Node-RED Node, that reads heat pumps based on the Luxtronik 2.0 control unit. Supports for example Alpha Innotec or Siemens Novelan (WRP NET).
 
 This work depends on the luxtronik2 Module ([luxtronik2@github](https://github.com/coolchip/luxtronik2) and [luxtronik2@npm](https://www.npmjs.com/package/luxtronik2)).
 
@@ -15,6 +15,24 @@ Just run
 ### How to use
 Connect your unit via lan and configure the ip parameters at your unit. The port number of your unit is 8888 by default. Place the new Luxtronik2 node at any flow and start playing.
 Every incoming message to the Luxtronik2 node, it will send out a message with all readable values from the pump.
+
+Values which are not available at your heat pump are `'no'`. Current heat output (`thermal_power`), power input (`electrical_power`) and consumed energy (`electricalenergy_...`) need a newer firmware.
+
+If something goes wrong, no message is sent. Use a catch node to handle the error.
+
+### Write any parameter
+The write node offers the most important parameters. Every other parameter can be written by its number. Set `msg.raw_parameter` and `msg.payload`, for example with a function node:
+
+```javascript
+// Circulation pump, timer table "week": turn on at 09:00
+msg.raw_parameter = 507;
+msg.payload = 9 * 60 * 60; // seconds since midnight
+return msg;
+```
+
+Raw values are sent without any check. Temperatures have to be multiplied by 10. You find a list of all parameters [here](https://github.com/Bouni/python-luxtronik/blob/main/luxtronik/definitions/parameters.py).
+
+**Attention:** The heat pump stores every written value permanently. Only write a value when it has changed, not cyclically.
 
 ### Example
 ```text

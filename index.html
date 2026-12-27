@@ -1,4 +1,4 @@
-<script type="text/x-red" data-template-name="luxtronik2 read">
+<script type="text/html" data-template-name="luxtronik2 read">
     <div class="form-row">
         <label for="node-input-host"><i class="fa fa-globe"></i> Host</label>
         <input type="text" id="node-input-host" placeholder="127.0.0.1">
@@ -8,15 +8,24 @@
         <input type="text" id="node-input-port" placeholder="8888">
     </div>
     <div class="form-row">
+        <label for="node-input-language"><i class="fa fa-language"></i> Texts</label>
+        <select id="node-input-language">
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+        </select>
+    </div>
+    <div class="form-row">
         <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
         <input type="text" id="node-input-name" placeholder="Name">
     </div>
 </script>
 
-<script type="text/x-red" data-help-name="luxtronik2 read">
-    <p>Reads heat pumps based on the Luxtronik 2.0 contol unit.</p>
+<script type="text/html" data-help-name="luxtronik2 read">
+    <p>Reads heat pumps based on the Luxtronik 2.0 control unit.</p>
     <p>Connect your unit via LAN and configure the IP address parameters at your unit.</p>
     <p>Every incoming message to the Luxtronik2 node you get a message with all readable values from the heat pump.</p>
+    <p>Values which are not available at your heat pump are <code>'no'</code>.</p>
+    <p>If the heat pump can't be read, no message is sent. Use a catch node to handle the error.</p>
 </script>
 
 <script type="text/javascript">
@@ -24,14 +33,21 @@
         category: "input",
         defaults: {
             name: {name: ""},
-            host: {required: true},
-            port: {value: "8888"}
+            host: {value: "", required: true},
+            port: {value: "8888", validate: RED.validators.number(true)},
+            language: {value: "de"}
         },
         color: "BurlyWood",
         inputs: 1,
         outputs: 1,
         icon: "db.png",
         paletteLabel: "luxtronik2",
+        oneditprepare: function() {
+            // nodes created before version 1.0.0 have no language
+            if (!this.language) {
+                $("#node-input-language").val("de");
+            }
+        },
         label: function() {
             return this.name || "luxtronik2";
         },
@@ -41,7 +57,7 @@
     });
 </script>
 
-<script type="text/x-red" data-template-name="luxtronik2 write">
+<script type="text/html" data-template-name="luxtronik2 write">
     <div class="form-row">
         <label for="node-input-host"><i class="fa fa-globe"></i> Host</label>
         <input type="text" id="node-input-host" placeholder="127.0.0.1">
@@ -64,17 +80,33 @@
             <option value="mk1_curve_end_point">MK1 curve endpoint (14)</option>
             <option value="mk1_curve_parallel_offset">MK1 curve parallel offset (15)</option>
             <option value="deltaMk1Reduction">MK1 curve Heating reduction (16)</option>
+            <option value="thermal_desinfection_on_monday">Thermal disinfection on monday (20)</option>
+            <option value="thermal_desinfection_on_tuesday">Thermal disinfection on tuesday (21)</option>
+            <option value="thermal_desinfection_on_wednesday">Thermal disinfection on wednesday (22)</option>
+            <option value="thermal_desinfection_on_thursday">Thermal disinfection on thursday (23)</option>
+            <option value="thermal_desinfection_on_friday">Thermal disinfection on friday (24)</option>
+            <option value="thermal_desinfection_on_saturday">Thermal disinfection on saturday (25)</option>
+            <option value="thermal_desinfection_on_sunday">Thermal disinfection on sunday (26)</option>
+            <option value="thermal_desinfection_continuous_operation">Thermal disinfection continuous operation (27)</option>
             <option value="hotwater_temperature_hysteresis">Hotwater temperature hysteresis (74)</option>
             <option value="return_temperature_hysteresis">Return temperature hysteresis (88)</option>
+            <option value="temperature_ZWE_possible">Second heat generator possible below outside temperature (90)</option>
             <option value="heating_temperature_outside_2nd_compressor">Heating temperature outside 2nd compressor (95)</option>
             <option value="hotwater_temperature_forerun_2nd_compressor">Hot water temperature forerun 2nd compressor (96)</option>
             <option value="temperature_hot_water_target">Hot water target temperature (105)</option>
             <option value="cooling_operation_mode">Cooling operation mode (108)</option>
             <option value="cooling_release_temp">Cooling release temperature (110)</option>
             <option value="cooling_inlet_temp">Cooling inlet temperature (132)</option>
-            <option value="runDeaerate">run Dearate (158)</option>
-            <option value="hotWaterCircPumpDeaerate">Hot water circulation pump Dearate (684)</option>
-            <option value="solarPumpDeaerate">Solar pump Dearate (688)</option>
+            <option value="mk2_curve_end_point">MK2 curve endpoint (141)</option>
+            <option value="mk2_curve_parallel_offset">MK2 curve parallel offset (142)</option>
+            <option value="deltaMk2Reduction">MK2 curve Heating reduction (143)</option>
+            <option value="temperature_supply_limit">Supply temperature limit (149)</option>
+            <option value="runDeaerate">Run deaerate (158)</option>
+            <option value="hotWaterCircPumpDeaerate">Hot water circulation pump deaerate (684)</option>
+            <option value="solarPumpDeaerate">Solar pump deaerate (688)</option>
+            <option value="mk3_curve_end_point">MK3 curve endpoint (774)</option>
+            <option value="mk3_curve_parallel_offset">MK3 curve parallel offset (775)</option>
+            <option value="deltaMk3Reduction">MK3 curve Heating reduction (776)</option>
             <option value="cooling_start">Cooling start (850)</option>
             <option value="cooling_stop">Cooling stop (851)</option>
             <option value="heating_system_circ_pump_voltage_nominal">Heating System circulation pump voltage nominal (867)</option>
@@ -88,8 +120,8 @@
     <div class="form-tips">Tip: Leave parameter blank if you want to set them via msg.parameter.</div>
 </script>
 
-<script type="text/x-red" data-help-name="luxtronik2 write">
-    <p>Controls heat pumps based on the Luxtronik 2.0 contol unit.</p>
+<script type="text/html" data-help-name="luxtronik2 write">
+    <p>Controls heat pumps based on the Luxtronik 2.0 control unit.</p>
     <p>Connect your unit via LAN and configure the IP address parameters at your unit.</p>
     <h3>Inputs</h3>
     <dl class="message-properties">
@@ -108,17 +140,33 @@
           <li>'mk1_curve_end_point'</li>
           <li>'mk1_curve_parallel_offset'</li>
           <li>'deltaMk1Reduction'</li>
+          <li>'thermal_desinfection_on_monday'</li>
+          <li>'thermal_desinfection_on_tuesday'</li>
+          <li>'thermal_desinfection_on_wednesday'</li>
+          <li>'thermal_desinfection_on_thursday'</li>
+          <li>'thermal_desinfection_on_friday'</li>
+          <li>'thermal_desinfection_on_saturday'</li>
+          <li>'thermal_desinfection_on_sunday'</li>
+          <li>'thermal_desinfection_continuous_operation'</li>
           <li>'hotwater_temperature_hysteresis'</li>
           <li>'return_temperature_hysteresis'</li>
+          <li>'temperature_ZWE_possible'</li>
           <li>'heating_temperature_outside_2nd_compressor'</li>
           <li>'hotwater_temperature_forerun_2nd_compressor'</li>
           <li>'temperature_hot_water_target'</li>
           <li>'cooling_operation_mode'</li>
           <li>'cooling_release_temp'</li>
           <li>'cooling_inlet_temp'</li>
+          <li>'mk2_curve_end_point'</li>
+          <li>'mk2_curve_parallel_offset'</li>
+          <li>'deltaMk2Reduction'</li>
+          <li>'temperature_supply_limit'</li>
           <li>'runDeaerate'</li>
           <li>'hotWaterCircPumpDeaerate'</li>
           <li>'solarPumpDeaerate'</li>
+          <li>'mk3_curve_end_point'</li>
+          <li>'mk3_curve_parallel_offset'</li>
+          <li>'deltaMk3Reduction'</li>
           <li>'cooling_start'</li>
           <li>'cooling_stop'</li>
           <li>'heating_system_circ_pump_voltage_nominal'</li>
@@ -131,8 +179,13 @@
             The config option 'parameter' or <code>msg.parameter</code> is ignored in this case.
             The RAW parameter value must be provided via <code>msg.payload</code>.
             Attention: No automatic parameter format conversions are done in this mode.
+            Example: <code>msg.raw_parameter = 507; msg.payload = 32400;</code> turns on the circulation pump
+            at 09:00 (seconds since midnight).
        </dd>
     </dl>
+    <h3>Details</h3>
+    <p>If the value can't be written, no message is sent. Use a catch node to handle the error.</p>
+    <p>The heat pump stores every written value permanently. Only write a value when it has changed, not cyclically.</p>
 </script>
 
 <script type="text/javascript">
@@ -140,8 +193,8 @@
         category: "output",
         defaults: {
             name: {name: ""},
-            host: {required: true},
-            port: {value: "8888"},
+            host: {value: "", required: true},
+            port: {value: "8888", validate: RED.validators.number(true)},
             parameter: {value: ""}
         },
         color:"BurlyWood",
