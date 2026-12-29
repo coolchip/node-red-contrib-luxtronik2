@@ -81,8 +81,11 @@ Import this flow and enter the IP address of your heat pump at the three luxtron
 
 ```shell
 npm install
+npm install --no-save node-red@5
 npm test
 npm run lint
 ```
+
+Node-RED is only needed for the tests and isn't part of the dependencies, so you can test with any version. Install it again after every `npm install`, because npm removes it.
 
 The tests run against a simulated heat pump. A real one isn't needed.
